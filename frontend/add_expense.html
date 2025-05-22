@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Add Expense</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<body>
+
+  <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title">SmartRent</h5>
+      <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <h6 id="sidebar-username" class="mb-4">WELCOME, XXX</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#propertyMenu">PROPERTY</a>
+          <div class="collapse ms-3" id="propertyMenu">
+            <a class="nav-link text-white" href="view_properties.html">View Properties</a>
+            <a class="nav-link text-white" href="add_property.html">Add Property</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#roomMenu">ROOM</a>
+          <div class="collapse ms-3" id="roomMenu">
+            <a class="nav-link text-white" href="view_rooms.html">View Rooms</a>
+            <a class="nav-link text-white" href="add_room.html">Add Room</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#expenseMenu">EXPENSE</a>
+          <div class="collapse ms-3" id="expenseMenu">
+            <a class="nav-link text-white" href="search_expense.html">Search Expense</a>
+            <a class="nav-link text-white" href="add_expense.html">Add Expense</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#notificationMenu">ANNOUNCEMENT</a>
+          <div class="collapse ms-3" id="notificationMenu">
+            <a class="nav-link text-white" href="view_notification.html">View ANNOUNCEMENT</a>
+            <a class="nav-link text-white" href="add_notification.html">Add ANNOUNCEMENT</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" href="view_maintenance.html">MAINTENANCE REQUEST</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+          ☰
+        </button>
+        <span class="navbar-brand mb-0 h1">SmartRent</span>
+      </div>
+      <div>
+        <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
+          <i class="bi bi-person-circle fs-4"></i>
+        </button>
+        <button class="btn text-white" onclick="logout()" title="Log Out">
+          <i class="bi bi-box-arrow-right fs-4"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-5 pt-5">
+    <h3 class="mb-4">Add Expense</h3>
+    <form id="addExpenseForm">
+      <div class="mb-3">
+        <label class="form-label">Property</label>
+        <select id="propertySelect" class="form-select" required>
+          <option value="">-- Please choose --</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Room</label>
+        <select id="roomSelect" class="form-select" required>
+          <option value="">-- Please choose --</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Water Fee</label>
+        <input type="number" id="waterFee" class="form-control" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Electricity Fee</label>
+        <input type="number" id="electricityFee" class="form-control" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Rental Expense</label>
+        <input type="number" id="rentalExpense" class="form-control" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Expense Date</label>
+        <input type="date" class="form-control" id="expenseDate" required>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <a href="search_expense.html" class="btn btn-secondary me-2">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const backendBase = 'http://localhost:3000';
+    const propertySelect = document.getElementById('propertySelect');
+    const roomSelect = document.getElementById('roomSelect');
+
+    fetch(`${backendBase}/property`, { credentials: 'include' })
+      .then(res => {
+        if (!res.ok) {
+          console.error(`❌ /property response failed: ${res.status}`);
+          throw new Error("Unauthorized or backend error");
+        }
+        return res.json();
+      })
+      .then(data => {
+        data.forEach(p => {
+          const option = document.createElement('option');
+          option.value = p.property_ID;
+          option.textContent = `Property ${p.property_ID} - ${p.address}`;
+          propertySelect.appendChild(option);
+        });
+      })
+      .catch(err => {
+        console.error('❌ 載入 Property 失敗:', err);
+        alert('載入物業失敗，請稍後再試');
+      });
+
+    propertySelect.addEventListener('change', () => {
+      const propertyId = propertySelect.value;
+      roomSelect.innerHTML = '<option value="">-- Please choose --</option>';
+      if (!propertyId) return;
+
+      fetch(`${backendBase}/room/property/${propertyId}`, { credentials: 'include' })
+        .then(res => res.json())
+        .then(data => {
+          data.forEach(r => {
+            const option = document.createElement('option');
+            option.value = r.room_ID;
+            option.textContent = r.name || `Room ${r.room_ID}`;
+            roomSelect.appendChild(option);
+          });
+        })
+        .catch(err => {
+          console.error('❌ 載入 Room 失敗:', err);
+          alert('載入房間失敗，請稍後再試');
+        });
+    });
+  </script>
+
+  <script>
+    document.getElementById('addExpenseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const propertyId = propertySelect.value;
+      const roomId = roomSelect.value;
+      const waterFee = parseFloat(document.getElementById('waterFee').value);
+      const electricityFee = parseFloat(document.getElementById('electricityFee').value);
+      const rentalExpense = parseFloat(document.getElementById('rentalExpense').value);
+      const dateStr = document.getElementById('expenseDate').value;
+
+      if (!dateStr) {
+        alert("請選擇費用日期");
+        return;
+      }
+
+      const payload = {
+        water_fees: waterFee,
+        electricity_fees: electricityFee,
+        rental_expense: rentalExpense,
+        date: dateStr
+      };
+
+      try {
+        const res = await fetch(`${backendBase}/expense/property/${propertyId}/room/${roomId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+
+        if (res.status === 409) {
+          const errData = await res.json();
+          alert('❗新增失敗：' + (errData.error || '該房間此日期的費用已存在'));
+          return;
+        }
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.error || '系統錯誤，請稍後再試');
+        }
+
+        alert('✅ 費用新增成功！');
+        window.location.href = 'search_expense.html';
+
+      } catch (err) {
+        console.error('❌ Failed to add expense:', err);
+        alert('❌ 無法新增費用：' + err.message);
+      }
+    });
+  </script>
+
+  <script>
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('http://localhost:3000/auth/info', {
+          method: 'GET',
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const user = await res.json();
+        document.getElementById('sidebar-username').textContent = `WELCOME, ${user.landlord_name?.toUpperCase()}`;
+      } catch (err) {
+        console.error("Failed to load user info", err);
+      }
+    }
+
+    function goToUserInfo() {
+      window.location.href = "user_info.html";
+    }
+
+    async function logout() {
+      try {
+        await fetch("http://localhost:3000/auth/logout", {
+          method: "POST",
+          credentials: 'include'
+        });
+      } catch (err) {
+        console.error("Logout error:", err);
+      } finally {
+        window.location.href = "homepage.html";
+      }
+    }
+
+    loadUserInfo();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

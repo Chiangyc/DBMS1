@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Tenant Info</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<body class="container mt-4">
+  <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title">SmartRent</h5>
+      <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <h6 id="sidebar-username" class="mb-4">WELCOME, XXX</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#propertyMenu">PROPERTY</a>
+          <div class="collapse ms-3" id="propertyMenu">
+            <a class="nav-link text-white" href="view_properties.html">View Properties</a>
+            <a class="nav-link text-white" href="add_property.html">Add Property</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#roomMenu">ROOM</a>
+          <div class="collapse ms-3" id="roomMenu">
+            <a class="nav-link text-white" href="view_rooms.html">View Rooms</a>
+            <a class="nav-link text-white" href="add_room.html">Add Room</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#expenseMenu">EXPENSE</a>
+          <div class="collapse ms-3" id="expenseMenu">
+            <a class="nav-link text-white" href="search_expense.html">Search Expense</a>
+            <a class="nav-link text-white" href="add_expense.html">Add Expense</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#notificationMenu">ANNOUNCEMENT</a>
+          <div class="collapse ms-3" id="notificationMenu">
+            <a class="nav-link text-white" href="view_notification.html">View ANNOUNCEMENT</a>
+            <a class="nav-link text-white" href="add_notification.html">Add ANNOUNCEMENT</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" href="view_maintenance.html">MAINTENANCE REQUEST</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+          ☰
+        </button>
+        <span class="navbar-brand mb-0 h1">SmartRent</span>
+      </div>
+      <div>
+        <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
+          <i class="bi bi-person-circle fs-4"></i>
+        </button>
+        <button class="btn text-white" onclick="logout()" title="Log Out">
+          <i class="bi bi-box-arrow-right fs-4"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <h3 class="mb-4">Tenant Information</h3>
+
+  <div id="tenantInfo" class="border p-3 rounded bg-light"></div>
+
+  <div class="mt-3 text-center">
+    <button class="btn btn-secondary" onclick="history.back()">Back</button>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('room_id');
+
+    if (!roomId) {
+      document.getElementById('tenantInfo').innerHTML = `<p class="text-danger">無效的房間 ID</p>`;
+    } else {
+      fetch(`http://localhost:3000/room/${roomId}/tenant`, {
+        method: 'GET',
+        credentials: 'include'
+      })
+        .then(res => res.json())
+        .then(data => {
+          const div = document.getElementById("tenantInfo");
+          if (data.message) {
+            div.innerHTML = `<p class="text-danger">${data.message}</p>`;
+          } else {
+            div.innerHTML = `
+  <p><strong>ID:</strong> ${data.tenant_ID}</p>
+  <p><strong>Name:</strong> ${data.tenant_name}</p>
+  <p><strong>Email:</strong> ${data.tenant_email}</p> <!-- 這裡改欄位名 -->
+  <p><strong>Phone:</strong> ${data.tenant_telephone}</p>
+`;
+
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Failed to load tenant info");
+        });
+    }
+  </script>
+  <script>
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('http://localhost:3000/auth/info', {
+          method: 'GET',
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const user = await res.json();
+        document.getElementById('sidebar-username').textContent = `WELCOME, ${user.landlord_name?.toUpperCase()}`;
+      } catch (err) {
+        console.error("Failed to load user info", err);
+      }
+    }
+
+    function goToUserInfo() {
+      window.location.href = "user_info.html";
+    }
+
+    async function logout() {
+      try {
+        await fetch("http://localhost:3000/auth/logout", {
+          method: "POST",
+          credentials: 'include'
+        });
+      } catch (err) {
+        console.error("Logout error:", err);
+      } finally {
+        window.location.href = "homepage.html";
+      }
+    }
+
+    loadUserInfo();
+  </script>
+
+</body>
+
+</html>

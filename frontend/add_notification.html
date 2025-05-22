@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Add Notification</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<body>
+
+  <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title">SmartRent</h5>
+      <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <h6 id="sidebar-username" class="mb-4">WELCOME, XXX</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#propertyMenu">PROPERTY</a>
+          <div class="collapse ms-3" id="propertyMenu">
+            <a class="nav-link text-white" href="view_properties.html">View Properties</a>
+            <a class="nav-link text-white" href="add_property.html">Add Property</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#roomMenu">ROOM</a>
+          <div class="collapse ms-3" id="roomMenu">
+            <a class="nav-link text-white" href="view_rooms.html">View Rooms</a>
+            <a class="nav-link text-white" href="add_room.html">Add Room</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#expenseMenu">EXPENSE</a>
+          <div class="collapse ms-3" id="expenseMenu">
+            <a class="nav-link text-white" href="search_expense.html">Search Expense</a>
+            <a class="nav-link text-white" href="add_expense.html">Add Expense</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#notificationMenu">ANNOUNCEMENT</a>
+          <div class="collapse ms-3" id="notificationMenu">
+            <a class="nav-link text-white" href="view_notification.html">View ANNOUNCEMENT</a>
+            <a class="nav-link text-white" href="add_notification.html">Add ANNOUNCEMENT</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" href="view_maintenance.html">MAINTENANCE REQUEST</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+          ☰
+        </button>
+        <span class="navbar-brand mb-0 h1">SmartRent</span>
+      </div>
+      <div>
+        <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
+          <i class="bi bi-person-circle fs-4"></i>
+        </button>
+        <button class="btn text-white" onclick="logout()" title="Log Out">
+          <i class="bi bi-box-arrow-right fs-4"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>WELCOME, XXX</h2>
+      <div>
+        <button class="btn btn-outline-primary me-2">USER INFO</button>
+        <button class="btn btn-outline-danger">LOG OUT</button>
+      </div>
+    </div>
+
+    <h3>Manage Notification</h3>
+    <h5 class="mt-4 mb-3">Add Notification</h5>
+
+    <form id="notificationForm">
+      <div class="row mb-3">
+        <div class="mb-3">
+          <label class="form-label">Select Room(s)</label>
+          <select class="form-select" name="room_IDs" id="roomSelect" multiple required>
+            <!-- JavaScript 會動態插入 options -->
+          </select>
+          <small class="text-muted">按住 Ctrl（Windows）或 ⌘（Mac）可多選</small>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input type="text" class="form-control" name="title" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Category</label>
+        <input type="text" class="form-control" name="category" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Content</label>
+        <textarea class="form-control" name="content" rows="3" required></textarea>
+      </div>
+
+      <div class="d-flex justify-content-end">
+        <a href="view_notification.html" class="btn btn-secondary me-2">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+
+  </div>
+  </div>
+  <script>
+    async function loadRooms() {
+      try {
+        const res = await fetch('http://localhost:3000/room/my', {
+          credentials: 'include'
+        });
+        if (!res.ok) throw new Error(await res.text());
+
+        const rooms = await res.json();
+        const select = document.getElementById('roomSelect');
+        rooms.forEach(room => {
+          const opt = document.createElement('option');
+          opt.value = room.room_ID;
+          opt.textContent = `Room ${room.room_ID} (${room.size}m²)`;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('載入房間失敗:', err);
+        alert('無法載入房間選單，請確認是否已登入。');
+      }
+    }
+    loadRooms();
+  </script>
+
+  <script>
+    document.getElementById('notificationForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
+
+      const roomIDs = Array.from(form.room_IDs.selectedOptions).map(opt => opt.value);
+
+      const payload = {
+        room_IDs: roomIDs,
+        title: form.title.value,
+        category: form.category.value,
+        content: form.content.value
+      };
+
+      try {
+        const res = await fetch('http://localhost:3000/announcement/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+
+        alert('新增成功！');
+        window.location.href = 'view_notification.html';
+      } catch (err) {
+        console.error('❌ 新增失敗:', err);
+        alert('新增失敗，請檢查輸入資料與登入狀態。');
+      }
+    });
+  </script>
+  <script>
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('http://localhost:3000/auth/info', {
+          method: 'GET',
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const user = await res.json();
+        document.getElementById('sidebar-username').textContent = `WELCOME, ${user.landlord_name?.toUpperCase()}`;
+      } catch (err) {
+        console.error("Failed to load user info", err);
+      }
+    }
+
+    function goToUserInfo() {
+      window.location.href = "user_info.html";
+    }
+
+    async function logout() {
+      try {
+        await fetch("http://localhost:3000/auth/logout", {
+          method: "POST",
+          credentials: 'include'
+        });
+      } catch (err) {
+        console.error("Logout error:", err);
+      } finally {
+        window.location.href = "homepage.html";
+      }
+    }
+
+    loadUserInfo();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

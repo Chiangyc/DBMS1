@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>View Notification</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<body>
+
+  <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title">SmartRent</h5>
+      <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <h6 id="sidebar-username" class="mb-4">WELCOME, XXX</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#propertyMenu">PROPERTY</a>
+          <div class="collapse ms-3" id="propertyMenu">
+            <a class="nav-link text-white" href="view_properties.html">View Properties</a>
+            <a class="nav-link text-white" href="add_property.html">Add Property</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#roomMenu">ROOM</a>
+          <div class="collapse ms-3" id="roomMenu">
+            <a class="nav-link text-white" href="view_rooms.html">View Rooms</a>
+            <a class="nav-link text-white" href="add_room.html">Add Room</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#expenseMenu">EXPENSE</a>
+          <div class="collapse ms-3" id="expenseMenu">
+            <a class="nav-link text-white" href="search_expense.html">Search Expense</a>
+            <a class="nav-link text-white" href="add_expense.html">Add Expense</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#notificationMenu">ANNOUNCEMENT</a>
+          <div class="collapse ms-3" id="notificationMenu">
+            <a class="nav-link text-white" href="view_notification.html">View ANNOUNCEMENT</a>
+            <a class="nav-link text-white" href="add_notification.html">Add ANNOUNCEMENT</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" href="view_maintenance.html">MAINTENANCE REQUEST</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+          ☰
+        </button>
+        <span class="navbar-brand mb-0 h1">SmartRent</span>
+      </div>
+      <div>
+        <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
+          <i class="bi bi-person-circle fs-4"></i>
+        </button>
+        <button class="btn text-white" onclick="logout()" title="Log Out">
+          <i class="bi bi-box-arrow-right fs-4"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-fluid p-4">
+    <div class="d-flex justify-content-end align-items-center mb-4">
+      <div>
+        <button class="btn btn-outline-primary me-2">USER INFO</button>
+        <button class="btn btn-outline-danger">LOG OUT</button>
+      </div>
+    </div>
+
+    <h3 class="mb-4">Manage Notification</h3>
+    <h5 class="mb-3">All Notifications</h5>
+
+    <table class="table table-bordered text-center align-middle">
+      <thead class="table-secondary">
+        <tr>
+          <th>ID</th>
+          <th>Date</th>
+          <th>Location</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Content</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="notificationTableBody">
+        <!-- 通知資料由 JS 載入 -->
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+  <script>
+    async function loadNotifications() {
+      try {
+        const res = await fetch('http://localhost:3000/announcement/my', {
+          credentials: 'include'
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+
+        const notifications = await res.json();
+        const tbody = document.getElementById('notificationTableBody');
+        tbody.innerHTML = '';
+
+        notifications.forEach(n => {
+          const fullDate = new Date(n.date).toLocaleDateString('zh-TW', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          });
+
+          const row = document.createElement('tr');
+          row.innerHTML = `
+        <td>${n.announcement_ID}</td>
+        <td>${fullDate}</td>
+        <td>${n.room_ID || '-'}</td>
+        <td>${n.title}</td>
+        <td>${n.category}</td>
+        <td>${n.content}</td>
+        <td>
+          <button class="btn btn-sm btn-warning" onclick="location.href='edit_notification.html?id=${n.announcement_ID}'">Edit</button>
+          <button class="btn btn-sm btn-danger mt-2" onclick="confirmDelete('${n.announcement_ID}')">Delete</button>
+        </td>
+      `;
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        console.error('Failed to load notifications:', error);
+        alert('無法載入通知資料，請確認您已登入。');
+      }
+    }
+
+    async function confirmDelete(id) {
+      if (confirm("Are you sure you want to delete Notification " + id + "?")) {
+        try {
+          const res = await fetch(`http://localhost:3000/announcement/${id}`, {
+            method: 'DELETE',
+            credentials: 'include' 
+          });
+
+          if (res.ok) {
+            alert("刪除成功");
+            loadNotifications();
+          } else {
+            const err = await res.text();
+            alert("刪除失敗: " + err);
+          }
+        } catch (err) {
+          alert("網路錯誤: " + err.message);
+        }
+      }
+    }
+
+    loadNotifications();
+  </script>
+  <script>
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('http://localhost:3000/auth/info', {
+          method: 'GET',
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const user = await res.json();
+        document.getElementById('sidebar-username').textContent = `WELCOME, ${user.landlord_name?.toUpperCase()}`;
+      } catch (err) {
+        console.error("Failed to load user info", err);
+      }
+    }
+
+    function goToUserInfo() {
+      window.location.href = "user_info.html";
+    }
+
+    async function logout() {
+      try {
+        await fetch("http://localhost:3000/auth/logout", {
+          method: "POST",
+          credentials: 'include'
+        });
+      } catch (err) {
+        console.error("Logout error:", err);
+      } finally {
+        window.location.href = "homepage.html";
+      }
+    }
+
+    loadUserInfo();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

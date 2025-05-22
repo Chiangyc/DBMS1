@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>User Info</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    .form-control[readonly] {
+      background-color: #f8f9fa;
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+  <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title">SmartRent</h5>
+      <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <h6 id="sidebar-username" class="mb-4">WELCOME, XXX</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#propertyMenu">PROPERTY</a>
+          <div class="collapse ms-3" id="propertyMenu">
+            <a class="nav-link text-white" href="view_properties.html">View Properties</a>
+            <a class="nav-link text-white" href="add_property.html">Add Property</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#roomMenu">ROOM</a>
+          <div class="collapse ms-3" id="roomMenu">
+            <a class="nav-link text-white" href="view_rooms.html">View Rooms</a>
+            <a class="nav-link text-white" href="add_room.html">Add Room</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#expenseMenu">EXPENSE</a>
+          <div class="collapse ms-3" id="expenseMenu">
+            <a class="nav-link text-white" href="search_expense.html">Search Expense</a>
+            <a class="nav-link text-white" href="add_expense.html">Add Expense</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#notificationMenu">ANNOUNCEMENT</a>
+          <div class="collapse ms-3" id="notificationMenu">
+            <a class="nav-link text-white" href="view_notification.html">View ANNOUNCEMENT</a>
+            <a class="nav-link text-white" href="add_notification.html">Add ANNOUNCEMENT</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-white" href="view_maintenance.html">MAINTENANCE REQUEST</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+          ☰
+        </button>
+        <span class="navbar-brand mb-0 h1">SmartRent</span>
+      </div>
+      <div>
+        <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
+          <i class="bi bi-person-circle fs-4"></i>
+        </button>
+        <button class="btn text-white" onclick="logout()" title="Log Out">
+          <i class="bi bi-box-arrow-right fs-4"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+
+  <div class="container py-5">
+    <h2 class="mb-4">User Info</h2>
+
+    <form id="userForm">
+      <div class="mb-3">
+        <label for="userName" class="form-label">Name</label>
+        <input type="text" class="form-control" id="userName" readonly>
+      </div>
+
+      <div class="mb-3">
+        <label for="userEmail" class="form-label">Email</label>
+        <input type="email" class="form-control" id="userEmail" readonly>
+      </div>
+
+      <div class="mb-3">
+        <label for="userPhone" class="form-label">Telephone</label>
+        <input type="text" class="form-control" id="userPhone" readonly>
+      </div>
+
+      <div class="mb-3 d-none" id="oldPasswordGroup">
+        <label for="oldPassword" class="form-label">Old Password</label>
+        <input type="password" class="form-control" id="oldPassword">
+      </div>
+
+      <div class="mb-3 d-none" id="newPasswordGroup">
+        <label for="newPassword" class="form-label">New Password</label>
+        <input type="password" class="form-control" id="newPassword">
+      </div>
+
+      <button type="button" id="editBtn" class="btn btn-primary">Edit</button>
+      <button type="submit" id="saveBtn" class="btn btn-success d-none">Save</button>
+      <button type="button" id="cancelBtn" class="btn btn-secondary d-none">Cancel</button>
+    </form>
+    <div class="text-center mt-4">
+      <button type="button" class="btn btn-outline-dark" onclick="goBack()">← Back</button>
+    </div>
+
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+
+    const userName = document.getElementById('userName');
+    const userEmail = document.getElementById('userEmail');
+    const userPhone = document.getElementById('userPhone');
+    const oldPassword = document.getElementById('oldPassword');
+    const newPassword = document.getElementById('newPassword');
+
+    const oldPasswordGroup = document.getElementById('oldPasswordGroup');
+    const newPasswordGroup = document.getElementById('newPasswordGroup');
+
+    const editBtn = document.getElementById('editBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('http://localhost:3000/auth/info', {
+          credentials: 'include'
+        });
+
+        if (!res.ok) throw new Error('Failed to load user info');
+
+        const data = await res.json();
+
+        userName.value = data.landlord_name || data.tenant_name || '';
+        userEmail.value = data.landlord_email || data.tenant_email || '';
+        userPhone.value = data.landlord_telephone || data.tenant_telephone || '';
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    function toggleEditMode(editing) {
+      userName.readOnly = !editing;
+      userEmail.readOnly = !editing;
+      userPhone.readOnly = !editing;
+
+      oldPasswordGroup.classList.toggle('d-none', !editing);
+      newPasswordGroup.classList.toggle('d-none', !editing);
+
+      editBtn.classList.toggle('d-none', editing);
+      saveBtn.classList.toggle('d-none', !editing);
+      cancelBtn.classList.toggle('d-none', !editing);
+    }
+
+    editBtn.addEventListener('click', () => {
+      toggleEditMode(true);
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      toggleEditMode(false);
+      loadUserInfo();
+      oldPassword.value = '';
+      newPassword.value = '';
+    });
+
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (newPassword.value && !oldPassword.value) {
+        alert('Please enter your old password before setting a new one.');
+        return;
+      }
+
+      const payload = {
+        user_name: userName.value,
+        old_password: oldPassword.value || '',
+        new_password: newPassword.value || '',
+        user_email: userEmail.value,
+        user_telephone: userPhone.value
+      };
+
+      try {
+        const res = await fetch('http://localhost:3000/auth/edit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const error = await res.json();
+          alert(`Update failed: ${error.message || 'Unknown error'}`);
+          return;
+        }
+
+        alert('User info updated successfully!');
+        toggleEditMode(false);
+        oldPassword.value = '';
+        newPassword.value = '';
+      } catch (error) {
+        alert('Error updating user info: ' + error.message);
+      }
+    });
+
+    loadUserInfo();
+    function goBack() {
+      window.location.href = 'view_properties.html';
+    }
+
+  </script>
+  <script>
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('http://localhost:3000/auth/info', {
+          method: 'GET',
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const user = await res.json();
+        document.getElementById('sidebar-username').textContent = `WELCOME, ${user.landlord_name?.toUpperCase()}`;
+      } catch (err) {
+        console.error("Failed to load user info", err);
+      }
+    }
+
+    function goToUserInfo() {
+      window.location.href = "user_info.html";
+    }
+
+    async function logout() {
+      try {
+        await fetch("http://localhost:3000/auth/logout", {
+          method: "POST",
+          credentials: 'include'
+        });
+      } catch (err) {
+        console.error("Logout error:", err);
+      } finally {
+        window.location.href = "homepage.html";
+      }
+    }
+
+    loadUserInfo();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
