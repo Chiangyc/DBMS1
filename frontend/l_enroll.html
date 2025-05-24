@@ -1,6 +1,6 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <title>Landlord Enroll</title>
@@ -15,16 +15,14 @@
       align-items: center;
       height: 100vh;
     }
-
     .enroll-container {
       background-color: #fff;
       padding: 40px;
       border-radius: 15px;
-      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
       width: 100%;
       max-width: 400px;
     }
-
     .enroll-title {
       font-size: 2rem;
       font-weight: bold;
@@ -33,7 +31,6 @@
     }
   </style>
 </head>
-
 <body>
 
   <div class="enroll-container">
@@ -65,11 +62,12 @@
 
   <script>
     document.getElementById('enrollForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
+      e.preventDefault(); // 阻止表單預設送出跳頁
 
+      // 取得輸入的資料
       const form = e.target;
       const data = {
-        role: "landlord",
+        role: "landlord",  // 固定為房東角色
         user_id: form.user_id.value,
         user_name: form.user_name.value,
         password: form.password.value,
@@ -83,13 +81,13 @@
           headers: {
             "Content-Type": "application/json"
           },
-          credentials: "include",
+          credentials: "include", // ✅ Session 登入必要
           body: JSON.stringify(data)
         });
 
         if (response.ok) {
           alert("註冊成功！");
-          window.location.href = "l_login.html";
+          window.location.href = "l_login.html"; // 將這裡改成你真正的登入頁面檔名
         } else {
           const error = await response.text();
           alert("註冊失敗：" + error);
@@ -101,5 +99,4 @@
   </script>
 
 </body>
-
 </html>

@@ -1,17 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
-  <title>Manage Rooms</title>
+  <title>SmartRent - View Properties</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="main.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 </head>
-
 <body>
-
+  <style>
+    .btn-custom {
+      background-color: #012970;
+      color: white;
+      font-weight: bold;
+      border: none;
+      padding: 0.5rem 0.75rem;  /* 加大按鈕尺寸 */
+      font-size: 1.1rem;        /* 放大 icon 大小 */
+      border-radius: 0.5rem;    /* 圓角好看 */
+    }
+  
+    .btn-custom:hover {
+      background-color: #0240a0;
+      color: white;
+    }
+    .form-label {
+  font-weight: 600;
+  color: #012970;
+}
+.offcanvas-header .offcanvas-title,
+.offcanvas-body #sidebar-username {
+  color: white !important;
+}
+  </style>
+  
+  <!-- ======= Sidebar ======= -->
   <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar">
     <div class="offcanvas-header">
       <h5 class="offcanvas-title">SmartRent</h5>
@@ -55,124 +78,117 @@
     </div>
   </div>
 
-  <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
-    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+  <!-- ======= Header ======= -->
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid d-flex align-items-center justify-content-between px-3">
       <div class="d-flex align-items-center">
         <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
           ☰
         </button>
-        <span class="navbar-brand mb-0 h1">SmartRent</span>
+        <a href="#" class="logo d-flex align-items-center">
+          <h1 class="text-white m-0">SmartRent</h1>
+        </a>
       </div>
-      <div>
-        <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
-          <i class="bi bi-person-circle fs-4"></i>
-        </button>
-        <button class="btn text-white" onclick="logout()" title="Log Out">
-          <i class="bi bi-box-arrow-right fs-4"></i>
-        </button>
-      </div>
+      <nav id="navbar" class="navbar">
+        <ul class="d-flex align-items-center list-unstyled m-0">
+          <li class="me-3">
+            <a href="user_info.html" title="User Info" class="text-white">
+              <i class="bi bi-person-circle fs-4"></i>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="logout()" title="Log Out" class="text-white">
+              <i class="bi bi-box-arrow-right fs-4"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
     </div>
-  </nav>
+  </header>
 
-  <!-- Main Content -->
-  <div class="container-fluid p-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2 id="welcomeText">WELCOME, XXX</h2>
-      <div>
-        <button class="btn btn-outline-primary me-2">USER INFO</button>
-        <button class="btn btn-outline-danger">LOG OUT</button>
+  <!-- ======= Main Content ======= -->
+  <main id="main" style="margin-top: 70px;">
+    <section id="room" class="services section-bg">
+      <div class="container">
+        <div class="section-title">
+          <h2>Manage Rooms</h2>
+        </div>
+
+        <div class="row" id="roomCards">
+          <!-- Property Cards will be loaded here -->
+        </div>
       </div>
-    </div>
-
-    <h3 class="mb-4">Manage Rooms</h3>
-
-    <table class="table table-bordered text-center align-middle">
-      <thead class="table-secondary">
-        <tr>
-          <th>ID</th>
-          <th>Size</th>
-          <th>Rent Date</th>
-          <th>Rent Price</th>
-          <th>Status</th>
-          <th>Own Laundry</th>
-          <th>Own Fridge</th>
-          <th>Own TV</th>
-          <th>Own Wifi</th>
-          <th>Property</th>
-          <th>Tenant</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <!-- JavaScript will insert rows here -->
-      </tbody>
-    </table>
-  </div>
-  </div>
-
+    </section>
+  </main>
   <!-- JavaScript -->
   <script>
     let landlord_ID = null;
 
-    async function loadUserInfo() {
-      try {
-        const res = await fetch('http://localhost:3000/auth/info', {
-          method: 'GET',
-          credentials: 'include'
-        });
 
-        if (!res.ok) throw new Error("無法獲取使用者資訊");
-
-        const data = await res.json();
-        landlord_ID = data.landlord_ID;
-        document.getElementById("welcomeText").textContent = `WELCOME, ${data.landlord_name?.toUpperCase()}`;
-      } catch (err) {
-        alert("使用者資訊載入失敗");
-        console.error(err);
-      }
-    }
 
     async function loadRooms() {
-      try {
-        const res = await fetch('http://localhost:3000/room/my', {
-          method: 'GET',
-          credentials: 'include'
-        });
-        const data = await res.json();
-        const tbody = document.querySelector('tbody');
-        tbody.innerHTML = '';
+  try {
+    const res = await fetch('http://localhost:3000/room/my', {
+      method: 'GET',
+      credentials: 'include'
+    });
+    const data = await res.json();
+    const cardContainer = document.getElementById('roomCards');
+    cardContainer.innerHTML = '';
 
-        data.forEach(room => {
-          const rentDate = new Date(room.rent_date).toLocaleDateString('en-CA');
-          const statusText = room.status === 1 ? 'Available' : 'Unavailable';
+    data.forEach(room => {
+      const rentDate = new Date(room.rent_date).toLocaleDateString('en-CA');
+      const statusText = room.status === 1 ? 'Available' : 'Unavailable';
 
-          const row = `
-    <tr data-room-id="${room.room_ID}">
-      <td>${room.room_ID}</td>
-      <td>${room.size}m²</td>
-      <td>${rentDate}</td>
-      <td>${room.rent_price}</td>
-      <td>${statusText}</td>
-      <td>${room.individual_laundry == 1 ? '✔' : '✖'}</td>
-      <td>${room.individual_fridge == 1 ? '✔' : '✖'}</td>
-      <td>${room.individual_TV == 1 ? '✔' : '✖'}</td>
-      <td>${room.individual_Wifi == 1 ? '✔' : '✖'}</td>
-      <td><button class="btn btn-sm btn-secondary" onclick="location.href='view_property_by_room.html?room_id=${room.room_ID}'">View Property</button></td>
-      <td><button class="btn btn-sm btn-secondary" onclick="location.href='view_tenant_by_room.html?room_id=${room.room_ID}'">View Tenant</button></td>
-      <td>
-        <button class="btn btn-sm btn-warning" onclick="location.href='edit_room.html?room_id=${room.room_ID}'">Edit</button>
-        <button class="btn btn-sm btn-danger mt-2" onclick="deleteRoom('${room.room_ID}')">Delete</button>
-      </td>
-    </tr>
-  `;
-          tbody.innerHTML += row;
-        });
+      const card = document.createElement('div');
+      card.className = 'col-md-4 mb-4';
+      card.innerHTML = `
+        <div class="card h-100 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title">Room ID:${room.room_ID}</h5>
+    <p class="card-text mb-1"><strong>Size:</strong> ${room.size}m²</p>
+    <p class="card-text mb-1"><strong>Rent Date:</strong> ${rentDate}</p>
+    <p class="card-text mb-1"><strong>Rent Price:</strong> ${room.rent_price}</p>
+    <p class="card-text"><strong>Status:</strong> ${statusText}</p>
+  </div>
 
-      } catch (err) {
-        console.error("Failed to load room data:", err);
-        alert("無法載入房間資料，請稍後再試。");
-      }
-    }
+  <!-- 調整按鈕區塊樣式 -->
+  <div class="d-flex justify-content-between px-3 pb-3">
+    <!-- 左側三個按鈕 -->
+<div class="d-flex gap-1">
+  <button class="btn btn-sm btn-custom" title="View Details" onclick='showDetailModal(${JSON.stringify(room)})'>
+    <i class="bi bi-eye"></i>
+  </button>
+  <button class="btn btn-sm btn-custom" title="Property" onclick="location.href='view_property_by_room.html?room_id=${room.room_ID}'">
+    <i class="bi bi-house-door"></i>
+  </button>
+  <button class="btn btn-sm btn-custom" title="Tenant" onclick="location.href='view_tenant_by_room.html?room_id=${room.room_ID}'">
+    <i class="bi bi-person"></i>
+  </button>
+</div>
+
+<!-- 右側兩個按鈕 -->
+<div class="d-flex gap-1">
+  <button class="btn btn-sm btn-custom" title="Edit" onclick="location.href='edit_room.html?room_id=${room.room_ID}'">
+    <i class="bi bi-pencil"></i>
+  </button>
+  <button class="btn btn-sm btn-custom" title="Delete" onclick="deleteRoom(${room.room_ID})">
+    <i class="bi bi-trash"></i>
+  </button>
+</div>
+
+</div>
+
+      `;
+      cardContainer.appendChild(card);
+    });
+
+  } catch (err) {
+    console.error("Failed to load room data:", err);
+    alert("無法載入房間資料，請稍後再試。");
+  }
+}
+
 
     async function deleteRoom(roomId) {
       if (!confirm(`確定要刪除房間 ${roomId} 嗎？`)) return;
@@ -208,24 +224,61 @@
   </script>
 
   <script>
-    async function loadUserInfo() {
-      try {
-        const res = await fetch('http://localhost:3000/auth/info', {
-          method: 'GET',
-          credentials: 'include'
-        });
-        if (!res.ok) return;
-        const user = await res.json();
-        document.getElementById('sidebar-username').textContent = `WELCOME, ${user.landlord_name?.toUpperCase()}`;
-      } catch (err) {
-        console.error("Failed to load user info", err);
-      }
-    }
+   async function loadUserInfo() {
+  try {
+    const res = await fetch('http://localhost:3000/auth/info', {
+      method: 'GET',
+      credentials: 'include'
+    });
+
+    if (!res.ok) throw new Error("無法獲取使用者資訊");
+
+    const data = await res.json();
+    landlord_ID = data.landlord_ID;
+
+    // 更新所有顯示用戶名稱的位置
+    const welcomeEl = document.getElementById("welcomeText");
+    if (welcomeEl) welcomeEl.textContent = `WELCOME, ${data.landlord_name?.toUpperCase()}`;
+
+    const sidebarUserEl = document.getElementById("sidebar-username");
+    if (sidebarUserEl) sidebarUserEl.textContent = `WELCOME, ${data.landlord_name?.toUpperCase()}`;
+
+  } catch (err) {
+    console.error("使用者資訊載入失敗", err);
+    alert("無法載入使用者資訊，請稍後再試。");
+  }
+}
+loadUserInfo().then(loadRooms);
 
     function goToUserInfo() {
       window.location.href = "user_info.html";
     }
+    function showDetailModal(room) {
+  const equipmentList = [
+    { name: 'WiFi', key: 'individual_Wifi' },
+    { name: 'Laundry', key: 'individual_laundry' },
+    { name: 'Fridge', key: 'individual_fridge' },
+    { name: 'TV', key: 'individual_TV' },
+  ];
 
+  const container = document.getElementById('roomDetailContent');
+  container.innerHTML = '';
+
+  equipmentList.forEach(e => {
+    const hasItem = room[e.key];
+    const itemHTML = `
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi ${hasItem ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'} fs-5"></i>
+        <span>${e.name}</span>
+      </div>
+    `;
+    container.innerHTML += itemHTML;
+  });
+  const modal = new bootstrap.Modal(document.getElementById('roomDetailModal'));
+  modal.show();
+  
+}
+   
     async function logout() {
       try {
         await fetch("http://localhost:3000/auth/logout", {
@@ -240,7 +293,23 @@
     }
 
     loadUserInfo();
-  </script>
+  </script> <!-- 彈出視窗 Modal -->
+<div class="modal fade" id="roomDetailModal" tabindex="-1" aria-labelledby="roomDetailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="roomDetailModalLabel">Individual Facility</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="roomDetailContent" class="d-flex flex-wrap gap-3 justify-content-start">
+          <!-- 設備內容由 JavaScript 注入 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

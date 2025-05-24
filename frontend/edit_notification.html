@@ -1,16 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
-  <title>Edit Notification</title>
+  <title>SmartRent - View Properties</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="main.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 </head>
-
 <body>
+  <style>
+    .btn-custom {
+      background-color: #012970;
+      color: white;
+      font-weight: bold;
+      border: none;
+      padding: 0.5rem 0.75rem;  /* 加大按鈕尺寸 */
+      font-size: 1.1rem;        /* 放大 icon 大小 */
+      border-radius: 0.5rem;    /* 圓角好看 */
+    }
+  
+    .btn-custom:hover {
+      background-color: #0240a0;
+      color: white;
+    }
+    .form-label {
+  font-weight: 600;
+  color: #012970;
+}
+.offcanvas-header .offcanvas-title,
+.offcanvas-body #sidebar-username {
+  color: white !important;
+}
+  </style>
+  
+  <!-- ======= Sidebar ======= -->
   <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar">
     <div class="offcanvas-header">
       <h5 class="offcanvas-title">SmartRent</h5>
@@ -54,25 +78,33 @@
     </div>
   </div>
 
-  <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
-    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+  <!-- ======= Header ======= -->
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid d-flex align-items-center justify-content-between px-3">
       <div class="d-flex align-items-center">
         <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
           ☰
         </button>
-        <span class="navbar-brand mb-0 h1">SmartRent</span>
+        <a href="#" class="logo d-flex align-items-center">
+          <h1 class="text-white m-0">SmartRent</h1>
+        </a>
       </div>
-      <div>
-        <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
-          <i class="bi bi-person-circle fs-4"></i>
-        </button>
-        <button class="btn text-white" onclick="logout()" title="Log Out">
-          <i class="bi bi-box-arrow-right fs-4"></i>
-        </button>
-      </div>
+      <nav id="navbar" class="navbar">
+        <ul class="d-flex align-items-center list-unstyled m-0">
+          <li class="me-3">
+            <a href="user_info.html" title="User Info" class="text-white">
+              <i class="bi bi-person-circle fs-4"></i>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="logout()" title="Log Out" class="text-white">
+              <i class="bi bi-box-arrow-right fs-4"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
     </div>
-  </nav>
-
+  </header>
   <div class="container p-5">
     <h2 class="mb-4">Edit Notification</h2>
 
@@ -106,9 +138,9 @@
         <textarea class="form-control" name="content" id="content" rows="4" required></textarea>
       </div>
 
-      <div class="d-flex justify-content-center">
-        <button type="submit" class="btn btn-primary me-3">Update</button>
-        <a href="view_notification.html" class="btn btn-secondary">Cancel</a>
+      <div class="d-flex justify-content-center gap-2 mt-3">
+        <button type="submit" class="btn btn-custom">Update</button>
+        <a href="view_notification.html" class="btn btn-custom">Cancel</a>
       </div>
     </form>
   </div>

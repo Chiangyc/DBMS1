@@ -1,111 +1,204 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
-  <title>ANNOUNCEMENT</title>
+  <title>SmartRent - View Properties</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-  <style>
-    .notification-box {
-      background-color: #f1f1f1;
-      border-radius: 10px;
-      padding: 15px;
-      margin-bottom: 20px;
-    }
-
-    .sidebar {
-      width: 220px;
-      min-height: 100vh;
-    }
-
-    .nav-link.active {
-      font-weight: bold;
-      text-decoration: underline;
-    }
-
-    #notification-panel {
-      max-height: 300px;
-      overflow-y: auto;
-    }
-  </style>
+  <link href="main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
-
 <body>
-  <div class="d-flex">
-    <!-- Sidebar (Offcanvas) -->
-    <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-      <div class="offcanvas-header">
-        <h5 class="offcanvas-title" id="sidebarLabel">SmartRent</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  <style>
+    .btn-custom {
+      background-color: #012970;
+      color: white;
+      font-weight: bold;
+      border: none;
+      padding: 0.5rem 0.75rem;  /* 加大按鈕尺寸 */
+      font-size: 1.1rem;        /* 放大 icon 大小 */
+      border-radius: 0.5rem;    /* 圓角好看 */
+    }
+  
+    .btn-custom:hover {
+      background-color: #0240a0;
+      color: white;
+    }
+    .form-label {
+  font-weight: 600;
+  color: #012970;
+}
+.offcanvas-header .offcanvas-title,
+.offcanvas-body #sidebar-username {
+  color: white !important;
+}
+  </style>
+ 
+  <!-- ======= Sidebar ======= -->
+  <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="sidebarLabel">SmartRent</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <h6 id="sidebar-username" class="mb-4">WELCOME, XXX</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item"><a class="nav-link text-white" href="t_announcement.html">ANNOUNCEMENT</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="t_myroom.html">MY ROOM</a></li>
+        <li class="nav-item">
+          <a class="nav-link text-white" data-bs-toggle="collapse" href="#maintenanceMenu" role="button"
+            aria-expanded="false" aria-controls="maintenanceMenu">
+            MAINTENANCE
+          </a>
+          <div class="collapse ps-3" id="maintenanceMenu">
+            <a class="nav-link text-white" href="t_maintenance_request.html">MAINTENANCE REQUEST</a>
+            <a class="nav-link text-white" href="t_request_status.html">REQUEST STATUS</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid d-flex align-items-center justify-content-between px-3">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+          ☰
+        </button>
+        <a href="#" class="logo d-flex align-items-center">
+          <h1 class="text-white m-0">SmartRent</h1>
+        </a>
       </div>
-      <div class="offcanvas-body">
-        <h6 id="sidebar-username" class="mb-4">WELCOME, XXX</h6>
-        <ul class="nav flex-column">
-          <li class="nav-item">
-            <a class="nav-link text-white" href="t_announcement.html">ANNOUNCEMENT</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-white" href="t_myroom.html">MY ROOM</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-white" data-bs-toggle="collapse" href="#maintenanceMenu" role="button"
-              aria-expanded="false" aria-controls="maintenanceMenu">
-              MAINTENANCE
+      <nav id="navbar" class="navbar">
+        <button class="btn text-white position-relative" onclick="toggleNotificationPanel()" title="Notifications">
+          <i class="bi bi-bell fs-4"></i>
+          <span id="unread-dot"
+            class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle d-none"></span>
+        </button>
+        <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
+          <i class="bi bi-person-circle fs-4"></i>
+        </button>
+        <button class="btn text-white" onclick="logout()" title="Log Out">
+          <i class="bi bi-box-arrow-right fs-4"></i>
+        </button>
             </a>
-            <div class="collapse ps-3" id="maintenanceMenu">
-              <a class="nav-link text-white" href="t_maintenance_request.html">MAINTENANCE REQUEST</a>
-              <a class="nav-link text-white" href="t_request_status.html">REQUEST STATUS</a>
-            </div>
           </li>
         </ul>
-      </div>
+      </nav>
     </div>
+  </header>
+  <!-- Main Content -->
 
-    <!-- Main Content -->
-    <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
-      <div class="container-fluid d-flex justify-content-between align-items-center px-3">
-        <div class="d-flex align-items-center">
-          <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
-            aria-controls="sidebar">
-            ☰
-          </button>
-          <span class="navbar-brand mb-0 h1">SmartRent</span>
-        </div>
-        <div>
-          <!-- 通知鈴鐺 -->
-          <button class="btn text-white position-relative" onclick="toggleNotificationPanel()" title="Notifications">
-            <i class="bi bi-bell fs-4"></i>
-            <span id="unread-dot"
-              class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle d-none"></span>
-          </button>
-
-          <button class="btn text-white me-3" onclick="goToUserInfo()" title="User Info">
-            <i class="bi bi-person-circle fs-4"></i>
-          </button>
-          <button class="btn text-white" onclick="logout()" title="Log Out">
-            <i class="bi bi-box-arrow-right fs-4"></i>
-          </button>
-        </div>
-      </div>
-    </nav>
-  </div>
+  <!-- 通知面板 -->
   <div id="notification-panel" class="position-absolute bg-white shadow rounded p-3"
-    style="top: 70px; right: 30px; width: 300px; display: none; z-index: 1050;">
-    <h6>通知</h6>
-    <div id="notification-list"></div>
-  </div>
-  <div class="container-fluid p-4 mx-auto" style="max-width: 1000px; margin-top: 75px;">
-    <h3>Announcement</h3>
-    <div id="notificationList">
-      <!-- 公告會透過 JavaScript 動態插入 -->
-    </div>
-  </div>
-  </div>
+  style="top: 70px; right: 30px; width: 300px; display: none; z-index: 1050;">
+  <h6>通知</h6>
+  <div id="notification-list"></div>
+</div>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    const statusTextMap = {
+<div class="container-fluid p-4 mx-auto" style="max-width: 1000px; margin-top: 75px;">
+  <div id="notificationList">
+    <!-- 公告會透過 JavaScript 動態插入 -->
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function goToUserInfo() {
+  window.location.href = "t_userInfo.html";
+}
+
+async function logout() {
+  try {
+    const res = await fetch("http://localhost:3000/auth/logout", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+
+    if (!res.ok) {
+      console.warn("Server logout failed with status:", res.status);
+    }
+  } catch (err) {
+    console.error("Error during server logout:", err);
+  } finally {
+    localStorage.removeItem("token");
+    window.location.href = "homepage.html";
+  }
+}
+
+async function loadUserInfo() {
+  try {
+    const res = await fetch('http://localhost:3000/auth/info', {
+      method: 'GET',
+      credentials: 'include'
+    });
+    if (!res.ok) return;
+    const user = await res.json();
+    
+    // 根據角色顯示 landlord_name 或 tenant_name
+    const displayName = user.landlord_name || user.tenant_name || "USER";
+    document.getElementById('sidebar-username').textContent = `WELCOME, ${displayName.toUpperCase()}`;
+  } catch (err) {
+    console.error("Failed to load user info", err);
+  }
+}
+
+
+loadUserInfo();
+
+async function loadNotifications() {
+  try {
+    const response = await fetch('http://localhost:3000/announcement/tenantroomannounce', {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+
+    const container = document.getElementById('notificationList');
+    container.innerHTML = '';
+
+    const data = await response.json();
+
+    if (data.message === "You don't live in any room yet.") {
+      container.innerHTML = `<div class="alert alert-warning">您尚未被指派房間，目前無法查看公告。</div>`;
+      return;
+    }
+
+    if (!Array.isArray(data) || data.length === 0) {
+      container.innerHTML = `<div class="alert alert-info">目前沒有公告。</div>`;
+      return;
+    }
+
+    data.forEach(notice => {
+      const card = document.createElement('div');
+      card.className = 'card mb-4 shadow-sm';
+
+      card.innerHTML = `
+        <div class="card-body">
+          <h5 class="card-title "><strong>${notice.title}</strong></h5>
+          <p class="card-subtitle mb-2 text-muted">${notice.date?.slice(0, 10)} | Room: ${notice.room_ID}</p>
+          <p class="card-text"><strong>Category:</strong> ${notice.category}</p>
+          <p class="card-text">${notice.content}</p>
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error('Failed to load notifications:', error);
+    document.getElementById('notificationList').innerHTML = '<p class="text-danger">無法載入公告，請稍後再試。</p>';
+  }
+}
+
+const statusTextMap = {
       0: 'pending',
       1: 'received',
       2: 'completed',
@@ -134,17 +227,16 @@
           if (n.is_read === 0) {
             notif.classList.add("bg-warning-subtle", "fw-semibold");
           } else {
-            notif.classList.add("bg-light", "text-muted"); //
+            notif.classList.add("bg-light", "text-muted");
           }
 
           notif.style.cursor = "pointer";
+
           let match = n.message.match(/「(\d)」/);
           let statusText = match ? statusTextMap[match[1]] || '未知狀態' : '未知狀態';
-
           let newMessage = n.message.replace(/「\d」/, `「${statusText}」`);
 
           notif.innerHTML = `<strong>${n.title}</strong><br><small>${newMessage}</small>`;
-
 
           if (n.is_read === 0) hasUnread = true;
 
@@ -166,6 +258,19 @@
       }
     }
 
+    async function checkUnreadNotifications() {
+      try {
+        const res = await fetch("http://localhost:3000/tenant/notifications", {
+          credentials: 'include'
+        });
+        const data = await res.json();
+        const hasUnread = data.some(n => n.is_read === 0);
+        document.getElementById("unread-dot").classList.toggle("d-none", !hasUnread);
+      } catch (err) {
+        console.error("🔔 無法檢查未讀通知：", err);
+      }
+    }
+
     function toggleNotificationPanel() {
       const panel = document.getElementById("notification-panel");
       const visible = panel.style.display === "block";
@@ -173,107 +278,10 @@
       if (!visible) loadBellNotifications();
     }
 
-    async function checkUnreadNotifications() {
-      try {
-        const res = await fetch("http://localhost:3000/tenant/notifications", {
-          credentials: 'include'
-        });
-        const data = await res.json();
 
-        const hasUnread = data.some(n => n.is_read === 0);
-        document.getElementById("unread-dot").classList.toggle("d-none", !hasUnread);
-      } catch (err) {
-        console.error(" 無法檢查未讀通知：", err);
-      }
-    }
 
-    function goToUserInfo() {
-      window.location.href = "t_userInfo.html";
-    }
-
-    async function logout() {
-      try {
-        const res = await fetch("http://localhost:3000/auth/logout", {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json"
-          }
-        });
-
-        if (!res.ok) {
-          console.warn("Server logout failed with status:", res.status);
-        }
-      } catch (err) {
-        console.error("Error during server logout:", err);
-      } finally {
-        localStorage.removeItem("token");
-        window.location.href = "homepage.html";
-      }
-    }
-
-    async function loadUserInfo() {
-      try {
-        const res = await fetch('http://localhost:3000/auth/info', {
-          method: 'GET',
-          credentials: 'include'
-        });
-        if (!res.ok) return;
-        const user = await res.json();
-        const displayName = user.landlord_name || user.tenant_name || "USER";
-        document.getElementById('sidebar-username').textContent = `WELCOME, ${displayName.toUpperCase()}`;
-      } catch (err) {
-        console.error("Failed to load user info", err);
-      }
-    }
-
-    loadUserInfo();
-    async function loadNotifications() {
-      try {
-        const response = await fetch('http://localhost:3000/announcement/tenantroomannounce', {
-          method: "GET",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json"
-          }
-        });
-        const container = document.getElementById('notificationList');
-        container.innerHTML = '';
-
-        const data = await response.json();
-
-        if (data.message === "You don't live in any room yet.") {
-          container.innerHTML = `<div class="alert alert-warning">您尚未被指派房間，目前無法查看公告。</div>`;
-          return;
-        }
-
-        if (!Array.isArray(data) || data.length === 0) {
-          container.innerHTML = `<div class="alert alert-info">目前沒有公告。</div>`;
-          return;
-        }
-
-        data.forEach(notice => {
-          const box = document.createElement('div');
-          box.className = 'notification-box';
-          box.innerHTML = `
-        <p><strong>ROOM ID:</strong> ${notice.room_ID}</p>
-        <p><strong>DATE:</strong> ${notice.date?.slice(0, 10)}</p>
-        <p><strong>TITLE:</strong> ${notice.title}</p>
-        <p><strong>CATEGORY:</strong> ${notice.category}</p>
-        <p><strong>CONTENT:</strong><br>${notice.content}</p>
-      `;
-          container.appendChild(box);
-        });
-
-      } catch (error) {
-        console.error('Failed to load notifications:', error);
-        document.getElementById('notificationList').innerHTML = '<p class="text-danger">無法載入公告，請稍後再試。</p>';
-      }
-    }
-
-    checkUnreadNotifications();
-    loadNotifications();
-  </script>
+loadNotifications();
+checkUnreadNotifications();
+</script>
 </body>
-
 </html>

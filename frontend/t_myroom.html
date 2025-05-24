@@ -1,31 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
-  <title>My Room</title>
+  <title>SmartRent - View Properties</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-  <style>
-    .check-icon {
-      color: green;
-      font-weight: bold;
-    }
-
-    .cross-icon {
-      color: red;
-      font-weight: bold;
-    }
-
-    #notification-panel {
-      max-height: 300px;
-      overflow-y: auto;
-    }
-  </style>
+  <link href="main.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
-
 <body>
-  <!-- Sidebar -->
+  <style>
+    .btn-custom {
+      background-color: #012970;
+      color: white;
+      font-weight: bold;
+      border: none;
+      padding: 0.5rem 0.75rem;  /* 加大按鈕尺寸 */
+      font-size: 1.1rem;        /* 放大 icon 大小 */
+      border-radius: 0.5rem;    /* 圓角好看 */
+    }
+  
+    .btn-custom:hover {
+      background-color: #0240a0;
+      color: white;
+    }
+    .form-label {
+  font-weight: 600;
+  color: #012970;
+}
+.offcanvas-header .offcanvas-title,
+.offcanvas-body #sidebar-username {
+  color: white !important;
+}
+  </style>
+ 
+  <!-- ======= Sidebar ======= -->
   <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
     <div class="offcanvas-header">
       <h5 class="offcanvas-title" id="sidebarLabel">SmartRent</h5>
@@ -50,16 +59,18 @@
     </div>
   </div>
 
-  <!-- Navbar -->
-  <nav class="navbar navbar-dark bg-dark fixed-top w-100 py-3">
-    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+  <!-- ======= Header ======= -->
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid d-flex align-items-center justify-content-between px-3">
       <div class="d-flex align-items-center">
         <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
           ☰
         </button>
-        <span class="navbar-brand mb-0 h1">SmartRent</span>
+        <a href="#" class="logo d-flex align-items-center">
+          <h1 class="text-white m-0">SmartRent</h1>
+        </a>
       </div>
-      <div>
+      <nav id="navbar" class="navbar">
         <button class="btn text-white position-relative" onclick="toggleNotificationPanel()" title="Notifications">
           <i class="bi bi-bell fs-4"></i>
           <span id="unread-dot"
@@ -71,31 +82,39 @@
         <button class="btn text-white" onclick="logout()" title="Log Out">
           <i class="bi bi-box-arrow-right fs-4"></i>
         </button>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+<!-- 彈出視窗 Modal -->
+<div class="modal fade" id="equipmentModal" tabindex="-1" aria-labelledby="equipmentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="equipmentModalLabel">Individual Facility</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="equipmentDetails" class="d-flex flex-wrap gap-3 justify-content-start">
+          <!-- 設備內容由 JavaScript 注入 -->
+        </div>
       </div>
     </div>
-  </nav>
-  <!-- Main Content -->
-  <div class="container-fluid p-4 mx-auto" style="max-width: 1000px; margin-top: 75px;">
-    <h3 class="mb-4">My Room Information</h3>
+  </div>
+</div>
 
-    <table class="table table-bordered text-center align-middle">
-      <thead class="table-secondary">
-        <tr>
-          <th>Room ID</th>
-          <th>Rent Price</th>
-          <th>Rent Date</th>
-          <th>Individual WiFi</th>
-          <th>Individual Laundry</th>
-          <th>Individual Fridge</th>
-          <th>Individual TV</th>
-        </tr>
-      </thead>
-      <tbody id="roomInfo">
-        <tr>
-          <td colspan="8">Loading room information...</td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- ======= Main Content ======= -->
+  <main id="main" style="margin-top: 70px;">
+    <section id="room" class="services section-bg">
+      <div class="container">
+        <div class="section-title">
+          <h2>My room information</h2>
+        </div>
+
+        <div id="roomCards" class="row gy-4"></div>
   </div>
   <!-- 通知面板 -->
   <div id="notification-panel" class="position-absolute bg-white shadow rounded p-3"
@@ -208,56 +227,59 @@
     }
 
     async function loadRoomData() {
-      try {
-        const response = await fetch('http://localhost:3000/room/tenant/rooms', {
-          method: 'GET',
-          credentials: 'include'
-        });
+  try {
+    const response = await fetch('http://localhost:3000/room/tenant/rooms', {
+      method: 'GET',
+      credentials: 'include'
+    });
 
-        const roomInfoBody = document.getElementById('roomInfo');
-        roomInfoBody.innerHTML = '';
+    const roomInfoContainer = document.getElementById('roomCards');
+    roomInfoContainer.innerHTML = '';
 
-        const data = await response.json();
+    const data = await response.json();
 
-        if (data.message === "You don't live in any room yet.") {
-          roomInfoBody.innerHTML = `<tr><td colspan="7" class="text-warning">您尚未被指派房間。</td></tr>`;
-          return;
-        }
-
-        if (!Array.isArray(data) && !data.room_ID) {
-          roomInfoBody.innerHTML = `<tr><td colspan="7" class="text-warning">您尚未被指派房間。</td></tr>`;
-          return;
-        }
-
-        const rooms = Array.isArray(data) ? data : [data];
-
-        const checkOrCross = (value) => value ? '<span class="check-icon">✓</span>' : '<span class="cross-icon">✗</span>';
-
-        rooms.forEach(room => {
-          const rentDate = room.rent_date ? new Date(room.rent_date).toLocaleDateString() : '尚未設定';
-
-          roomInfoBody.innerHTML += `
-        <tr>
-          <td>${room.room_ID || '-'}</td>
-          <td>${room.rent_price ? '$' + room.rent_price : '-'}</td>
-          <td>${rentDate}</td>
-          <td>${checkOrCross(room.individual_Wifi)}</td>
-          <td>${checkOrCross(room.individual_laundry)}</td>
-          <td>${checkOrCross(room.individual_fridge)}</td>
-          <td>${checkOrCross(room.individual_TV)}</td>
-        </tr>
-      `;
-        });
-
-      } catch (error) {
-        console.error("Error loading room data:", error);
-        document.getElementById('roomInfo').innerHTML =
-          `<tr><td colspan="7" class="text-danger">無法載入房間資訊，請稍後再試。</td></tr>`;
-      }
+    if (data.message === "You don't live in any room yet.") {
+      roomInfoContainer.innerHTML = `<p class="text-warning">您尚未被指派房間。</p>`;
+      return;
     }
 
+    const rooms = Array.isArray(data) ? data : [data];
+
+    rooms.forEach((room, index) => {
+      const rentDate = room.rent_date ? new Date(room.rent_date).toLocaleDateString() : '尚未設定';
+
+      const card = document.createElement('div');
+      card.className = 'col-md-4 mb-4';
+      card.innerHTML = `
+        <div class="card shadow">
+          <div class="card-body">
+            <h5 class="card-title">Room ${room.room_ID || '-'}</h5>
+            <p class="card-text"><strong>Price:</strong> $${room.rent_price || '-'}</p>
+            <p class="card-text"><strong>Rent Date: </strong>${rentDate}</p>
+            <button class="btn btn-custom" data-bs-toggle="modal" data-bs-target="#equipmentModal" onclick='showEquipment(${JSON.stringify(room)})'>
+              <i class="bi bi-eye"></i> 
+            </button>
+          </div>
+        </div>
+      `;
+      roomInfoContainer.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Error loading room data:", error);
+    document.getElementById('roomCards').innerHTML =
+      `<p class="text-danger">無法載入房間資訊，請稍後再試。</p>`;
+  }
+}
+
+    function toggleEquip(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+
     function goToUserInfo() {
-      window.location.href = 'user_info_tenant.html';
+      window.location.href = 't_userInfo.html';
     }
 
     async function logout() {
@@ -272,6 +294,29 @@
         window.location.href = "homepage.html";
       }
     }
+    function showEquipment(room) {
+  const equipmentList = [
+    { name: 'WiFi', key: 'individual_Wifi' },
+    { name: 'Laundry', key: 'individual_laundry' },
+    { name: 'Fridge', key: 'individual_fridge' },
+    { name: 'TV', key: 'individual_TV' },
+  ];
+
+  const container = document.getElementById('equipmentDetails');
+  container.innerHTML = '';
+
+  equipmentList.forEach(e => {
+    const hasItem = room[e.key];
+    const itemHTML = `
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi ${hasItem ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'} fs-5"></i>
+        <span>${e.name}</span>
+      </div>
+    `;
+    container.innerHTML += itemHTML;
+  });
+}
+
 
     checkUnreadNotifications();
     loadUserInfo();
