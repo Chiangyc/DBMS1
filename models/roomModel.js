@@ -162,9 +162,19 @@ async function getPropertyByRoomId(roomId, landlordId) {
 async function getRoomsByTenant(tenantId) {
   try {
     const [rows] = await mysqlConnectionPool.query(
+<<<<<<< HEAD
       `SELECT *
        FROM Room
        WHERE tenant_ID = ?`,
+=======
+      `SELECT 
+       r.*, 
+       p.address AS property_address,
+       p.landlord_id AS landlord_id
+       FROM room r
+       JOIN property p ON r.property_id = p.property_id
+       WHERE r.tenant_id = ?`,
+>>>>>>> 6c44116 (SmartRent project)
       [tenantId]
     );
     return rows;

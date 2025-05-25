@@ -8,6 +8,10 @@ console.log("🚀 啟動 app.js - authRoutes 載入確認");
 const app = express();
 const port = 3000;
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 6c44116 (SmartRent project)
 // ✅ 允許從前端 Live Server 跨域存取（保持一致網址）
 app.use(cors({
   origin: ['http://localhost:5501'], // 或加入其他前端來源
@@ -35,6 +39,11 @@ app.use((req, res, next) => {
   next();
 });
 
+<<<<<<< HEAD
+=======
+app.use(express.static('frontend'));
+
+>>>>>>> 6c44116 (SmartRent project)
 // ✅ 掛載所有路由
 app.use('/', routes);
 

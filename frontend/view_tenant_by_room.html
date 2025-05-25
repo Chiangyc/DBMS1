@@ -138,10 +138,17 @@
             div.innerHTML = `<p class="text-danger">${data.message}</p>`;
           } else {
             div.innerHTML = `
+<<<<<<< HEAD
   <p><strong>ID:</strong> ${data.tenant_ID}</p>
   <p><strong>Name:</strong> ${data.tenant_name}</p>
   <p><strong>Email:</strong> ${data.tenant_email}</p> <!-- 這裡改欄位名 -->
   <p><strong>Phone:</strong> ${data.tenant_telephone}</p>
+=======
+  <p><strong>ID :</strong> ${data.tenant_ID}</p>
+  <p><strong>Name :</strong> ${data.tenant_name}</p>
+  <p><strong>Email :</strong> ${data.tenant_email}</p> <!-- 這裡改欄位名 -->
+  <p><strong>Phone :</strong> ${data.tenant_telephone}</p>
+>>>>>>> 6c44116 (SmartRent project)
 `;
 
           }
@@ -180,7 +187,11 @@
       } catch (err) {
         console.error("Logout error:", err);
       } finally {
+<<<<<<< HEAD
         window.location.href = "homepage.html";
+=======
+        window.location.href = "index.html";
+>>>>>>> 6c44116 (SmartRent project)
       }
     }
 

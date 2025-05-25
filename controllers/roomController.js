@@ -11,6 +11,17 @@ import {
   getRoomsByLandlord
 } from '../models/roomModel.js';
 
+<<<<<<< HEAD
+=======
+export const sql = `
+  SELECT 
+    r.*, 
+    p.address AS property_address
+  FROM rooms r
+  JOIN properties p ON r.property_id = p.id
+`;
+
+>>>>>>> 6c44116 (SmartRent project)
 // 獲取物業下的所有房間（房東視角）
 export const getRooms = async (req, res) => {
   console.log("🎯 session in getRooms:", req.session);
@@ -141,6 +152,10 @@ export const getTenantRooms = async (req, res) => {
     console.log("Session user:", req.session.user);
     const tenantId = req.session.user.tenant_ID;
     const rooms = await getRoomsByTenant(tenantId);
+<<<<<<< HEAD
+=======
+    
+>>>>>>> 6c44116 (SmartRent project)
 
     if (rooms.length === 0) {
       return res.status(404).json({ error: 'No active rooms found for this tenant' });

@@ -148,7 +148,11 @@
             <div class="card-body">
               <h5 class="card-title">${n.title}</h5>
               <h6 class="card-subtitle mb-2 text-muted">${fullDate} | ${n.category}</h6>
+<<<<<<< HEAD
               <p class="card-text"><strong>Location:</strong> ${n.room_ID || '-'}</p>
+=======
+              <p class="card-text"><strong>Location :</strong> ${n.room_ID || '-'}</p>
+>>>>>>> 6c44116 (SmartRent project)
               <p class="card-text">${n.content}</p>
               <div class="d-flex justify-content-end gap-2 mt-3">
                 <button class="btn btn-custom" onclick="location.href='edit_notification.html?id=${n.announcement_ID}'">Edit</button>
@@ -240,7 +244,11 @@
       } catch (err) {
         console.error("Logout error:", err);
       } finally {
+<<<<<<< HEAD
         window.location.href = "homepage.html";
+=======
+        window.location.href = "index.html";
+>>>>>>> 6c44116 (SmartRent project)
       }
     }
 

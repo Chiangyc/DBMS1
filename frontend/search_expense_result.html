@@ -158,12 +158,21 @@
       card.innerHTML = `
         <div class="card shadow-sm h-100">
           <div class="card-body">
+<<<<<<< HEAD
             <h5 class="card-title ">Room ID: ${roomId}</h5>
            
             <p class="card-text"><strong>Date:</strong> $${dateOnly}</p>
             <p class="card-text"><strong>Electricity Fee:</strong> $${exp.electricity_fees}</p>
             <p class="card-text"><strong>Water Fee:</strong> $${exp.water_fees}</p>
             <p class="card-text"><strong>Rental Expense:</strong> $${exp.rental_expense}</p>
+=======
+            <h5 class="card-title ">Room ID : ${roomId}</h5>
+           
+            <p class="card-text"><strong>Date :</strong> $${dateOnly}</p>
+            <p class="card-text"><strong>Electricity Fee :</strong> $${exp.electricity_fees}</p>
+            <p class="card-text"><strong>Water Fee :</strong> $${exp.water_fees}</p>
+            <p class="card-text"><strong>Rental Expense :</strong> $${exp.rental_expense}</p>
+>>>>>>> 6c44116 (SmartRent project)
             <div class="d-flex justify-content-end gap-2 mt-3">
               <button class="btn btn-custom" onclick="location.href='edit_expense.html?propertyId=${propertyId}&roomId=${roomId}&date=${dateOnly}'">Edit</button>
               <button class="btn btn-custom" onclick="deleteExpense('${roomId}', '${dateOnly}')">Delete</button>
@@ -233,7 +242,11 @@
       } catch (err) {
         console.error("Logout error:", err);
       } finally {
+<<<<<<< HEAD
         window.location.href = "homepage.html";
+=======
+        window.location.href = "index.html";
+>>>>>>> 6c44116 (SmartRent project)
       }
     }
 

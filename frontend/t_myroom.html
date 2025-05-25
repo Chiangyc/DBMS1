@@ -45,6 +45,10 @@
       <ul class="nav flex-column">
         <li class="nav-item"><a class="nav-link text-white" href="t_announcement.html">ANNOUNCEMENT</a></li>
         <li class="nav-item"><a class="nav-link text-white" href="t_myroom.html">MY ROOM</a></li>
+<<<<<<< HEAD
+=======
+        <li class="nav-item"><a class="nav-link text-white" href="t_search_expense.html">MY EXPENSE</a></li>
+>>>>>>> 6c44116 (SmartRent project)
         <li class="nav-item">
           <a class="nav-link text-white" data-bs-toggle="collapse" href="#maintenanceMenu" role="button"
             aria-expanded="false" aria-controls="maintenanceMenu">
@@ -254,8 +258,15 @@
         <div class="card shadow">
           <div class="card-body">
             <h5 class="card-title">Room ${room.room_ID || '-'}</h5>
+<<<<<<< HEAD
             <p class="card-text"><strong>Price:</strong> $${room.rent_price || '-'}</p>
             <p class="card-text"><strong>Rent Date: </strong>${rentDate}</p>
+=======
+            <p><strong>Landlord_ID :</strong> ${room.landlord_id}</p>
+            <p><strong>Address :</strong> ${room.property_address ?? '無地址'}</p>
+            <p class="card-text"><strong>Price :</strong> $${room.rent_price || '-'}</p>
+            <p class="card-text"><strong>Rent Date : </strong>${rentDate}</p>
+>>>>>>> 6c44116 (SmartRent project)
             <button class="btn btn-custom" data-bs-toggle="modal" data-bs-target="#equipmentModal" onclick='showEquipment(${JSON.stringify(room)})'>
               <i class="bi bi-eye"></i> 
             </button>
@@ -291,7 +302,11 @@
       } catch (err) {
         console.error("Logout error:", err);
       } finally {
+<<<<<<< HEAD
         window.location.href = "homepage.html";
+=======
+        window.location.href = "index.html";
+>>>>>>> 6c44116 (SmartRent project)
       }
     }
     function showEquipment(room) {

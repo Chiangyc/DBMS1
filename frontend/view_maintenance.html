@@ -149,6 +149,7 @@
       card.innerHTML = `
   <div class="card h-100 shadow-sm">
     <div class="card-body d-flex flex-column">
+<<<<<<< HEAD
       <h5 class="card-title">Maintenance ID: ${m.maintenance_ID}</h5>
       <h5 class="card-title">Room ID: ${m.room_ID}</h5>
       <p class="card-text mb-1"><strong>Tenant:</strong> ${m.tenant_name}</p>
@@ -157,6 +158,16 @@
       <p class="card-text mb-1"><strong>Description:</strong> ${m.description}</p>
       <p class="card-text mb-1"><strong>Status:</strong> ${statusMap[m.status]}</p>
       <p class="card-text"><strong>Reply:</strong> ${m.reply || ''}</p>
+=======
+      <h5 class="card-title">Maintenance ID : ${m.maintenance_ID}</h5>
+      <h5 class="card-title">Room ID : ${m.room_ID}</h5>
+      <p class="card-text mb-1"><strong>Tenant :</strong> ${m.tenant_name}</p>
+      <p class="card-text mb-1"><strong>Date :</strong> ${m.date?.slice(0,10)}</p>
+      <p class="card-text mb-1"><strong>Item :</strong> ${m.item}</p>
+      <p class="card-text mb-1"><strong>Description :</strong> ${m.description}</p>
+      <p class="card-text mb-1"><strong>Status :</strong> ${statusMap[m.status]}</p>
+      <p class="card-text"><strong>Reply :</strong> ${m.reply || ''}</p>
+>>>>>>> 6c44116 (SmartRent project)
 
       <div class="d-flex justify-content-end gap-2 mt-auto pt-3">
         <button class="btn btn-custom btn-secondary"
@@ -243,7 +254,11 @@
       } catch (err) {
         console.error("Logout error:", err);
       } finally {
+<<<<<<< HEAD
         window.location.href = "homepage.html";
+=======
+        window.location.href = "index.html";
+>>>>>>> 6c44116 (SmartRent project)
       }
     }
 

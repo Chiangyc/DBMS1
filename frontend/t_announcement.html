@@ -45,6 +45,10 @@
       <ul class="nav flex-column">
         <li class="nav-item"><a class="nav-link text-white" href="t_announcement.html">ANNOUNCEMENT</a></li>
         <li class="nav-item"><a class="nav-link text-white" href="t_myroom.html">MY ROOM</a></li>
+<<<<<<< HEAD
+=======
+        <li class="nav-item"><a class="nav-link text-white" href="t_search_expense.html">MY EXPENSE</a></li>
+>>>>>>> 6c44116 (SmartRent project)
         <li class="nav-item">
           <a class="nav-link text-white" data-bs-toggle="collapse" href="#maintenanceMenu" role="button"
             aria-expanded="false" aria-controls="maintenanceMenu">
@@ -89,6 +93,18 @@
     </div>
   </header>
   <!-- Main Content -->
+<<<<<<< HEAD
+=======
+  <main id="main" style="margin-top: 70px;">
+    <section id="room" class="services section-bg">
+      <div class="container">
+        <div class="section-title">
+          <h2>Announcement</h2>
+        </div>
+
+        <div id="roomCards" class="row gy-4"></div>
+  </div>
+>>>>>>> 6c44116 (SmartRent project)
 
   <!-- 通知面板 -->
   <div id="notification-panel" class="position-absolute bg-white shadow rounded p-3"
@@ -127,7 +143,11 @@ async function logout() {
     console.error("Error during server logout:", err);
   } finally {
     localStorage.removeItem("token");
+<<<<<<< HEAD
     window.location.href = "homepage.html";
+=======
+    window.location.href = "index.html";
+>>>>>>> 6c44116 (SmartRent project)
   }
 }
 
@@ -183,8 +203,13 @@ async function loadNotifications() {
       card.innerHTML = `
         <div class="card-body">
           <h5 class="card-title "><strong>${notice.title}</strong></h5>
+<<<<<<< HEAD
           <p class="card-subtitle mb-2 text-muted">${notice.date?.slice(0, 10)} | Room: ${notice.room_ID}</p>
           <p class="card-text"><strong>Category:</strong> ${notice.category}</p>
+=======
+          <p class="card-subtitle mb-2 text-muted">${notice.date?.slice(0, 10)} | Room : ${notice.room_ID}</p>
+          <p class="card-text"><strong>Category :</strong> ${notice.category}</p>
+>>>>>>> 6c44116 (SmartRent project)
           <p class="card-text">${notice.content}</p>
         </div>
       `;

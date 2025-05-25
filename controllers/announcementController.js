@@ -18,6 +18,7 @@ export const getMyAnnouncements = async (req, res) => {
     }
   };
   
+<<<<<<< HEAD
 // 房客查看自己居住房間的公告
 export const getTenantRoomAnnouncements = async (req, res) => {
     const { tenant_ID } = req.session.user;
@@ -53,6 +54,41 @@ export const getTenantRoomAnnouncements = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Server error' });
+=======
+export const getTenantRoomAnnouncements = async (req, res) => {
+    const { tenant_ID } = req.session.user;
+    console.log("🔍 tenant_ID from session:", tenant_ID);
+  
+    try {
+      const [roomRows] = await mysql.query(
+        'SELECT room_ID FROM Room WHERE tenant_ID = ?',
+        [tenant_ID]
+      );
+  
+      if (roomRows.length === 0) {
+        return res.status(404).json({ message: "You don't live in any room yet." });
+      }
+  
+      const roomIDs = roomRows.map(row => row.room_ID); // ⬅️ 所有 room_ID 陣列
+  
+      const [announcements] = await mysql.query(
+        `SELECT a.*, r.property_ID
+         FROM Announcement a
+         JOIN Room r ON a.room_ID = r.room_ID
+         WHERE a.room_ID IN (?)`,
+        [roomIDs]
+      );
+  
+      if (announcements.length === 0) {
+        return res.status(200).json({ message: "Your landlord hasn't uploaded any announcements." });
+      }
+  
+      res.status(200).json(announcements);
+  
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Server error' });
+>>>>>>> 6c44116 (SmartRent project)
     }
 };
 

@@ -167,12 +167,21 @@ data.forEach(room => {
   card.innerHTML = `
     <div class="card h-100 shadow-sm">
       <div class="card-body text-start">
+<<<<<<< HEAD
         <h5 class="card-title">Room ID: ${room.room_ID}</h5>
         
           <p class="card-text mb-1"><strong>Size:</strong> ${room.size}m²</p>
           <p class="card-text mb-1"><strong>Rent Date:</strong> ${rentDate}</p>
           <p class="card-text mb-1"><strong>Rent Price:</strong> ${room.rent_price}</p>
           <p class="card-text"><strong>Status:</strong> ${statusText}</p>
+=======
+        <h5 class="card-title">Room ID : ${room.room_ID}</h5>
+        
+          <p class="card-text mb-1"><strong>Size :</strong> ${room.size}m²</p>
+          <p class="card-text mb-1"><strong>Rent Date :</strong> ${rentDate}</p>
+          <p class="card-text mb-1"><strong>Rent Price :</strong> ${room.rent_price}</p>
+          <p class="card-text"><strong>Status :</strong> ${statusText}</p>
+>>>>>>> 6c44116 (SmartRent project)
         </p>
       </div>
            <div class="d-flex justify-content-between px-3 pb-3">
@@ -242,7 +251,11 @@ data.forEach(room => {
       } catch (err) {
         console.error("Logout error:", err);
       } finally {
+<<<<<<< HEAD
         window.location.href = "homepage.html";
+=======
+        window.location.href = "index.html";
+>>>>>>> 6c44116 (SmartRent project)
       }
     }
     function showDetailModal(roomId) {
